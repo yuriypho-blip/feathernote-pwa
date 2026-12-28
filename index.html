@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>飛羽錄｜FeatherNote</title>
+
+  <!-- iOS 類 App 全螢幕設定 -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="飛羽錄" />
+  <meta name="theme-color" content="#2D6A4F" />
+  <link rel="apple-touch-icon" href="icon-180.png" />
+  <link rel="manifest" href="manifest.json" />
+
+  <style>
+    :root {
+      --bg: #F6F4EF;
+      --card: #FFFFFF;
+      --primary: #2D6A4F;
+      --primary-light: #E8F3EE;
+      --accent: #E09F3E;
+      --danger: #C8553D;
+      --danger-bg: #FDF1EE;
+      --text: #2B2D42;
+      --muted: #6C757D;
+      --border: #E5E0D5;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang TC", "Microsoft JhengHei", sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 48px; }
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 16px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      box-shadow: 0 2px 8px rgba(45,106,79,0.18);
+    }
+    header h1 { margin: 0; font-size: 18px; letter-spacing: 0.5px; }
+    header p { margin: 4px 0 0; font-size: 12px; opacity: 0.9; }
+    .container { max-width: 520px; margin: 0 auto; padding: 16px; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+    .tab {
+      flex: 1; padding: 10px 6px; text-align: center;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; font-size: 13px; font-weight: 600;
+      color: var(--muted); cursor: pointer; transition: 0.15s;
+    }
+    .tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .card {
+      background: var(--card); border-radius: 16px; padding: 16px;
+      margin-bottom: 14px; border: 1px solid var(--border);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+    }
+    .card-title { font-weight: 700; font-size: 15px; margin-bottom: 8px; color: var(--primary); }
+    label { display: block; font-size: 13px; font-weight: 600; margin: 10px 0 5px; }
+    input, select {
+      width: 100%; padding: 11px 12px; border: 1px solid var(--border);
+      border-radius: 10px; font-size: 15px; background: #FFFEFC; color: var(--text);
+    }
+    input:focus, select:focus { outline: none; border-color: var(--primary); }
+    .btn {
+      width: 100%; padding: 12px; border: none; border-radius: 12px;
+      font-size: 15px; font-weight: 600; cursor: pointer; margin-top: 12px;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-row { display: flex; gap: 8px; margin-top: 8px; }
+    .btn-secondary {
+      flex: 1; background: var(--primary-light); color: var(--primary);
+      padding: 10px; border: none; border-radius: 10px; font-size: 13px;
+      font-weight: 600; cursor: pointer;
+    }
+    .alert {
+      background: var(--danger-bg); color: var(--danger);
+      border: 1px solid #F2C9C0; padding: 10px 12px;
+      border-radius: 10px; font-size: 13px; margin-top: 10px; display: none; line-height: 1.5;
+    }
+    .tip-box {
+      background: var(--bg); border-left: 4px solid var(--accent);
+      padding: 10px 12px; border-radius: 10px; font-size: 12px;
+      color: #5A626A; line-height: 1.6; margin-top: 12px;
+    }
+    .log-item {
+      border-bottom: 1px solid var(--border); padding: 10px 0;
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+    }
+    .log-item:last-child { border-bottom: none; }
+    .log-meta { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 600; }
+    .badge-ok { background: #E6F4EA; color: #1E7E34; }
+    .badge-warn { background: #FFF3CD; color: #856404; }
+    .badge-bad { background: #FDECEA; color: #C8553D; }
+    .hidden { display: none; }
+    .traffic { display: grid; gap: 8px; margin-top: 8px; }
+    .t-box { padding: 10px 12px; border-radius: 10px; font-size: 13px; line-height: 1.5; }
+    .t-green { background: #E8F3EE; border-left: 4px solid #2D6A4F; }
+    .t-yellow { background: #FFF8E6; border-left: 4px solid #E09F3E; }
+    .t-red { background: #FDF1EE; border-left: 4px solid #C8553D; }
+    .del-btn { background: none; border: none; color: #9AA5B1; font-size: 16px; cursor: pointer; padding: 0 4px; }
+    .filter-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .filter-row select { width: auto; padding: 6px 10px; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>飛羽錄｜FeatherNote</h1>
+    <p>資料只安全保存在這支手機裡・免登入</p>
+  </header>
+
+  <div class="container">
+    <div class="tabs">
+      <div class="tab active" data-tab="track">每日追蹤</div>
+      <div class="tab" data-tab="food">飲食紅綠燈</div>
+      <div class="tab" data-tab="train">訓練指南</div>
+    </div>
+
+    <!-- 追蹤頁 -->
+    <div id="tab-track">
+      <div class="card">
+        <div class="card-title">新增今日紀錄</div>
+        <label>鳥寶名字 / 代號</label>
+        <input id="birdName" type="text" placeholder="例如：小藍、玄鳳A" />
+
+        <label>晨間空腹體重 (g)</label>
+        <input id="weight" type="number" step="0.1" inputmode="decimal" placeholder="例如：92" />
+
+        <label>排便狀況</label>
+        <select id="poop">
+          <option value="正常成型">正常成型（綠＋白尿酸）</option>
+          <option value="偏軟/水便">偏軟 / 水便</option>
+          <option value="顏色異常">顏色異常（黑/紅/鮮黃）</option>
+          <option value="偏乾少">偏乾少</option>
+        </select>
+
+        <label>精神 / 異常備註（可留空）</label>
+        <input id="note" type="text" placeholder="例如：換羽期、食慾正常" />
+
+        <div id="warnBox" class="alert"></div>
+        <button class="btn btn-primary" onclick="addLog()">＋ 儲存今日紀錄</button>
+
+        <div class="btn-row">
+          <button class="btn-secondary" onclick="exportCSV()">匯出 CSV 備份</button>
+          <button class="btn-secondary" onclick="document.getElementById('importFile').click()">匯入備份檔</button>
+          <input id="importFile" type="file" accept=".csv" class="hidden" onchange="importCSV(event)" />
+        </div>
+
+        <div class="tip-box">
+          <strong style="color:#2D6A4F;">小提醒：</strong>
+          加入主畫面後，每天固定從<strong>同一個桌面圖示</strong>打開，紀錄就會一直在。偶爾點一下「匯出 CSV 備份」存進雲碟，換手機也能安心留著。
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="filter-row">
+          <div class="card-title" style="margin:0;">最近紀錄</div>
+          <select id="birdFilter" onchange="render()">
+            <option value="ALL">全部鳥寶</option>
+          </select>
+        </div>
+        <div id="logList"><div class="log-meta">尚無紀錄，記下第一筆吧！</div></div>
+      </div>
+    </div>
+
+    <!-- 飲食頁 -->
+    <div id="tab-food" class="hidden">
+      <div class="card">
+        <div class="card-title">黃金飲食比例參考</div>
+        <p style="font-size:13px; color:var(--muted); margin:0; line-height:1.7;">
+          • <strong>滋養丸</strong>：60%–70%（日常主食基礎）<br/>
+          • <strong>新鮮蔬果</strong>：20%–30%（深綠、紅橙色蔬菜為主）<br/>
+          • <strong>種子堅果</strong>：5%–10%（主要當訓練獎勵）
+        </p>
+      </div>
+      <div class="card">
+        <div class="card-title">食物紅綠燈速查</div>
+        <div class="traffic">
+          <div class="t-box t-green"><strong>🟢 綠燈（安心每日吃）：</strong>西蘭花、羽衣甘藍、紅蘿蔔、彩椒、南瓜、煮熟地瓜、小黃瓜</div>
+          <div class="t-box t-yellow"><strong>🟡 黃燈（適量當點心）：</strong>蘋果（必須去籽）、藍莓、木瓜、無調味葵花籽、核桃、杏仁</div>
+          <div class="t-box t-red"><strong>🔴 紅燈（絕對嚴禁）：</strong>酪梨、巧克力、咖啡因、酒精、洋蔥、大蒜、蘋果籽/櫻桃核、高鹽油食物</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 訓練頁 -->
+    <div id="tab-train" class="hidden">
+      <div class="card">
+        <div class="card-title">1. 上手（Step Up）</div>
+        <p style="font-size:13px; color:var(--muted); margin:0; line-height:1.7;">
+          ① 響片聲（或說「好」）後 1 秒內給一小口獎勵，建立連結。<br/>
+          ② 手指輕抵腹部下方，另一手拿零食在後方引導向前踏步。<br/>
+          ③ 踏上立刻獎勵；每次練習不超過 5–10 分鐘。
+        </p>
+      </div>
+      <div class="card">
+        <div class="card-title">2. 定點觸碰 & 轉圈</div>
+        <p style="font-size:13px; color:var(--muted); margin:0; line-height:1.7;">
+          用訓練棒或筷子讓鳥寶用喙輕碰棒頭即給獎；學會後用棒頭畫圈就能引導「轉圈」。
+        </p>
+      </div>
+      <div class="card">
+        <div class="card-title">3. 咬人處理原則</div>
+        <p style="font-size:13px; color:var(--muted); margin:0; line-height:1.7;">
+          先觀察警訊（瞳孔縮放、尾羽張開、身體壓低）。若被咬請<strong>保持冷靜不尖叫</strong>，平穩放回棲木後冷處理 1–2 分鐘。
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const KEY = 'feathernote_logs_v1';
+    const tabs = document.querySelectorAll('.tab');
+    tabs.forEach(t => t.addEventListener('click', () => {
+      tabs.forEach(x => x.classList.remove('active'));
+      t.classList.add('active');
+      ['track','food','train'].forEach(id => {
+        document.getElementById('tab-' + id).classList.toggle('hidden', id !== t.dataset.tab);
+      });
+    }));
+
+    function loadLogs() {
+      try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch { return []; }
+    }
+    function saveLogs(logs) { localStorage.setItem(KEY, JSON.stringify(logs)); }
+
+    function addLog() {
+      const bird = document.getElementById('birdName').value.trim();
+      const weight = parseFloat(document.getElementById('weight').value);
+      const poop = document.getElementById('poop').value;
+      const note = document.getElementById('note').value.trim();
+      const warnBox = document.getElementById('warnBox');
+
+      if (!bird) {
+        warnBox.textContent = '請先輸入鳥寶名字或代號。';
+        warnBox.style.display = 'block';
+        return;
+      }
+      if (!weight || weight <= 0) {
+        warnBox.textContent = '請輸入正確的體重數字 (g)。';
+        warnBox.style.display = 'block';
+        return;
+      }
+
+      const logs = loadLogs();
+      const prev = logs.find(l => l.bird === bird);
+      let diffPct = null;
+      if (prev) diffPct = ((weight - prev.weight) / prev.weight) * 100;
+
+      if (diffPct !== null && diffPct <= -5) {
+        warnBox.textContent = `⚠️ 注意：${bird} 較上次下降 ${Math.abs(diffPct).toFixed(1)}%（超過 5% 警訊線），建議密切觀察食慾與排便狀況。`;
+        warnBox.style.display = 'block';
+      } else {
+        warnBox.style.display = 'none';
+      }
+
+      const today = new Date().toISOString().slice(0, 10);
+      logs.unshift({ id: Date.now() + Math.floor(Math.random()*1000), date: today, bird, weight, diffPct, poop, note });
+      saveLogs(logs);
+      document.getElementById('weight').value = '';
+      document.getElementById('note').value = '';
+      render();
+    }
+
+    function delLog(id) {
+      if (!confirm('確定刪除這筆紀錄？')) return;
+      saveLogs(loadLogs().filter(l => l.id !== id));
+      render();
+    }
+
+    function updateFilterOptions(logs) {
+      const sel = document.getElementById('birdFilter');
+      const current = sel.value;
+      const names = [...new Set(logs.map(l => l.bird))];
+      sel.innerHTML = '<option value="ALL">全部鳥寶</option>' +
+        names.map(n => `<option value="${n.replace(/"/g,'&quot;')}">${n}</option>`).join('');
+      sel.value = names.includes(current) ? current : 'ALL';
+    }
+
+    function render() {
+      const logs = loadLogs();
+      updateFilterOptions(logs);
+      const filter = document.getElementById('birdFilter').value;
+      const shown = filter === 'ALL' ? logs : logs.filter(l => l.bird === filter);
+      const el = document.getElementById('logList');
+
+      if (!shown.length) {
+        el.innerHTML = '<div class="log-meta">尚無紀錄，記下第一筆吧！</div>';
+        return;
+      }
+
+      el.innerHTML = shown.map(l => {
+        const diffText = l.diffPct === null || l.diffPct === undefined ? '' :
+          `<span class="badge ${l.diffPct <= -5 ? 'badge-bad' : 'badge-ok'}">${l.diffPct > 0 ? '+' : ''}${Number(l.diffPct).toFixed(1)}%</span>`;
+        const poopBadge = l.poop === '正常成型' ? 'badge-ok' : (l.poop === '顏色異常' ? 'badge-bad' : 'badge-warn');
+        return `
+          <div class="log-item">
+            <div>
+              <strong>${l.bird}</strong> · ${l.weight}g ${diffText}
+              <div class="log-meta">${l.date} · <span class="badge ${poopBadge}">${l.poop}</span>${l.note ? ' · ' + l.note : ''}</div>
+            </div>
+            <button class="del-btn" onclick="delLog(${l.id})" title="刪除">✕</button>
+          </div>`;
+      }).join('');
+    }
+
+    function exportCSV() {
+      const logs = loadLogs();
+      if (!logs.length) return alert('目前沒有可匯出的紀錄');
+      const header = 'date,bird,weight_g,diff_pct,poop,note\n';
+      const rows = logs.map(l => {
+        const safeBird = (l.bird || '').replace(/"/g, '""');
+        const safeNote = (l.note || '').replace(/"/g, '""');
+        const diff = (l.diffPct === null || l.diffPct === undefined) ? '' : Number(l.diffPct).toFixed(1);
+        return `${l.date},"${safeBird}",${l.weight},${diff},"${l.poop}","${safeNote}"`;
+      }).join('\n');
+      const blob = new Blob(['\uFEFF' + header + rows], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'feathernote_backup.csv';
+      a.click();
+    }
+
+    function importCSV(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        const text = e.target.result.replace(/^\uFEFF/, '');
+        const lines = text.split(/\r?\n/).filter(l => l.trim());
+        if (lines.length <= 1) return alert('備份檔沒有資料');
+        const parsed = [];
+        for (let i = 1; i < lines.length; i++) {
+          const cols = lines[i].match(/(".*?"|[^",\s]+)(?=\s*,|\s*$)/g);
+          if (!cols || cols.length < 5) continue;
+          const clean = s => (s || '').replace(/^"|"$/g, '').replace(/""/g, '"');
+          parsed.push({
+            id: Date.now() + i,
+            date: clean(cols[0]),
+            bird: clean(cols[1]),
+            weight: parseFloat(clean(cols[2])),
+            diffPct: clean(cols[3]) === '' ? null : parseFloat(clean(cols[3])),
+            poop: clean(cols[4]),
+            note: cols[5] ? clean(cols[5]) : ''
+          });
+        }
+        if (parsed.length) {
+          saveLogs(parsed);
+          render();
+          alert(`已成功匯入 ${parsed.length} 筆紀錄！`);
+        }
+        event.target.value = '';
+      };
+      reader.readAsText(file, 'utf-8');
+    }
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    render();
+  </script>
+</body>
+</html>
