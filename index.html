@@ -120,7 +120,7 @@
     <div id="tab-track">
       <div class="card">
         <div class="card-title">新增今日紀錄</div>
-        <label>鳥寶名字 / 代號</label>
+        <label>小雞名字 / 代號</label>
         <input id="birdName" type="text" placeholder="例如：小藍、玄鳳A" />
 
         <label>晨間空腹體重 (g)</label>
@@ -156,7 +156,7 @@
         <div class="filter-row">
           <div class="card-title" style="margin:0;">最近紀錄</div>
           <select id="birdFilter" onchange="render()">
-            <option value="ALL">全部鳥寶</option>
+            <option value="ALL">全部小雞</option>
           </select>
         </div>
         <div id="logList"><div class="log-meta">尚無紀錄，記下第一筆吧！</div></div>
@@ -196,7 +196,7 @@
       <div class="card">
         <div class="card-title">2. 定點觸碰 & 轉圈</div>
         <p style="font-size:13px; color:var(--muted); margin:0; line-height:1.7;">
-          用訓練棒或筷子讓鳥寶用喙輕碰棒頭即給獎；學會後用棒頭畫圈就能引導「轉圈」。
+          用訓練棒或筷子讓小雞用喙輕碰棒頭即給獎；學會後用棒頭畫圈就能引導「轉圈」。
         </p>
       </div>
       <div class="card">
@@ -232,7 +232,7 @@
       const warnBox = document.getElementById('warnBox');
 
       if (!bird) {
-        warnBox.textContent = '請先輸入鳥寶名字或代號。';
+        warnBox.textContent = '請先輸入小雞名字或代號。';
         warnBox.style.display = 'block';
         return;
       }
@@ -272,7 +272,7 @@
       const sel = document.getElementById('birdFilter');
       const current = sel.value;
       const names = [...new Set(logs.map(l => l.bird))];
-      sel.innerHTML = '<option value="ALL">全部鳥寶</option>' +
+      sel.innerHTML = '<option value="ALL">全部小雞</option>' +
         names.map(n => `<option value="${n.replace(/"/g,'&quot;')}">${n}</option>`).join('');
       sel.value = names.includes(current) ? current : 'ALL';
     }
