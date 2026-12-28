@@ -1,0 +1,26 @@
+/* 飛羽錄｜FeatherNote 自訂樣式表 */
+:root {
+--brand-green: #2D6A4F;
+--brand-cream: #F6F4EF;
+--brand-amber: #E09F3E;
+--brand-ink: #1F2933;
+--brand-muted: #5F6C7B;
+}
+
+html,
+body {
+background-color: var(--brand-cream);
+color: var(--brand-ink);
+-webkit-tap-highlight-color: transparent;
+overscroll-behavior-y: none;
+}
+
+/* 隱藏滾動條，保持手機介面簡潔 */
+.no-scrollbar::-webkit-scrollbar {
+display: none;
+}
+
+.no-scrollbar {
+-ms-overflow-style: none;
+scrollbar-width: none;
+}

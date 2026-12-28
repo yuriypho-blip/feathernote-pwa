@@ -1,366 +1,1113 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-HK">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>飛羽錄｜FeatherNote</title>
-
-  <!-- iOS 類 App 全螢幕設定 -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="飛羽錄" />
   <meta name="theme-color" content="#2D6A4F" />
-  <link rel="apple-touch-icon" href="icon-180.png" />
-  <link rel="manifest" href="manifest.json" />
-
-  <style>
-    :root {
-      --bg: #F6F4EF;
-      --card: #FFFFFF;
-      --primary: #2D6A4F;
-      --primary-light: #E8F3EE;
-      --accent: #E09F3E;
-      --danger: #C8553D;
-      --danger-bg: #FDF1EE;
-      --text: #2B2D42;
-      --muted: #6C757D;
-      --border: #E5E0D5;
-    }
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang TC", "Microsoft JhengHei", sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 48px; }
-    header {
-      background: var(--primary);
-      color: #fff;
-      padding: 16px 20px;
-      position: sticky;
-      top: 0;
-      z-index: 10;
-      box-shadow: 0 2px 8px rgba(45,106,79,0.18);
-    }
-    header h1 { margin: 0; font-size: 18px; letter-spacing: 0.5px; }
-    header p { margin: 4px 0 0; font-size: 12px; opacity: 0.9; }
-    .container { max-width: 520px; margin: 0 auto; padding: 16px; }
-    .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
-    .tab {
-      flex: 1; padding: 10px 6px; text-align: center;
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 12px; font-size: 13px; font-weight: 600;
-      color: var(--muted); cursor: pointer; transition: 0.15s;
-    }
-    .tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .card {
-      background: var(--card); border-radius: 16px; padding: 16px;
-      margin-bottom: 14px; border: 1px solid var(--border);
-      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
-    }
-    .card-title { font-weight: 700; font-size: 15px; margin-bottom: 8px; color: var(--primary); }
-    label { display: block; font-size: 13px; font-weight: 600; margin: 10px 0 5px; }
-    input, select {
-      width: 100%; padding: 11px 12px; border: 1px solid var(--border);
-      border-radius: 10px; font-size: 15px; background: #FFFEFC; color: var(--text);
-    }
-    input:focus, select:focus { outline: none; border-color: var(--primary); }
-    .btn {
-      width: 100%; padding: 12px; border: none; border-radius: 12px;
-      font-size: 15px; font-weight: 600; cursor: pointer; margin-top: 12px;
-    }
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-row { display: flex; gap: 8px; margin-top: 8px; }
-    .btn-secondary {
-      flex: 1; background: var(--primary-light); color: var(--primary);
-      padding: 10px; border: none; border-radius: 10px; font-size: 13px;
-      font-weight: 600; cursor: pointer;
-    }
-    .alert {
-      background: var(--danger-bg); color: var(--danger);
-      border: 1px solid #F2C9C0; padding: 10px 12px;
-      border-radius: 10px; font-size: 13px; margin-top: 10px; display: none; line-height: 1.5;
-    }
-    .tip-box {
-      background: var(--bg); border-left: 4px solid var(--accent);
-      padding: 10px 12px; border-radius: 10px; font-size: 12px;
-      color: #5A626A; line-height: 1.6; margin-top: 12px;
-    }
-    .log-item {
-      border-bottom: 1px solid var(--border); padding: 10px 0;
-      display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
-    }
-    .log-item:last-child { border-bottom: none; }
-    .log-meta { font-size: 12px; color: var(--muted); margin-top: 3px; }
-    .badge { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 600; }
-    .badge-ok { background: #E6F4EA; color: #1E7E34; }
-    .badge-warn { background: #FFF3CD; color: #856404; }
-    .badge-bad { background: #FDECEA; color: #C8553D; }
-    .hidden { display: none; }
-    .traffic { display: grid; gap: 8px; margin-top: 8px; }
-    .t-box { padding: 10px 12px; border-radius: 10px; font-size: 13px; line-height: 1.5; }
-    .t-green { background: #E8F3EE; border-left: 4px solid #2D6A4F; }
-    .t-yellow { background: #FFF8E6; border-left: 4px solid #E09F3E; }
-    .t-red { background: #FDF1EE; border-left: 4px solid #C8553D; }
-    .del-btn { background: none; border: none; color: #9AA5B1; font-size: 16px; cursor: pointer; padding: 0 4px; }
-    .filter-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
-    .filter-row select { width: auto; padding: 6px 10px; font-size: 13px; }
-  </style>
+  <title>飛羽錄｜FeatherNote</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              green: '#2D6A4F',
+              cream: '#F6F4EF',
+              amber: '#E09F3E',
+              ink: '#1F2933',
+              muted: '#5F6C7B'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'PingFang HK', 'Microsoft JhengHei', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
 </head>
-<body>
-  <header>
-    <h1>飛羽錄｜FeatherNote</h1>
-    <p>資料只安全保存在這支手機裡・免登入</p>
+<body class="font-sans min-h-screen pb-24 antialiased">
+  <!-- 頂部品牌列 -->
+  <header class="sticky top-0 z-30 bg-brand-cream/90 backdrop-blur border-b border-brand-green/10">
+    <div class="max-w-lg mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-brand-green text-white flex items-center justify-center shadow-sm shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z"></path>
+            <line x1="16" y1="8" x2="2" y2="22"></line>
+            <line x1="17.5" y1="15" x2="9" y2="15"></line>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base font-bold text-brand-green leading-tight truncate">飛羽錄｜FeatherNote</h1>
+          <p class="text-[11px] text-brand-muted truncate">多鸚鵡技能樹 × 健康磅重記錄</p>
+        </div>
+      </div>
+      <button id="openBirdModalBtn" type="button" class="px-3 py-1.5 rounded-full bg-white border border-brand-green/20 text-xs font-semibold text-brand-green shadow-sm active:scale-95 transition shrink-0">
+        <span id="headerBirdName">小雞</span> ▾
+      </button>
+    </div>
   </header>
 
-  <div class="container">
-    <div class="tabs">
-      <div class="tab active" data-tab="track">每日追蹤</div>
-      <div class="tab" data-tab="food">飲食紅綠燈</div>
-      <div class="tab" data-tab="train">訓練指南</div>
-    </div>
-
-    <!-- 追蹤頁 -->
-    <div id="tab-track">
-      <div class="card">
-        <div class="card-title">新增今日紀錄</div>
-        <label>小雞名字 / 代號</label>
-        <input id="birdName" type="text" placeholder="例如：小藍、玄鳳A" />
-
-        <label>晨間空腹體重 (g)</label>
-        <input id="weight" type="number" step="0.1" inputmode="decimal" placeholder="例如：92" />
-
-        <label>排便狀況</label>
-        <select id="poop">
-          <option value="正常成型">正常成型（綠＋白尿酸）</option>
-          <option value="偏軟/水便">偏軟 / 水便</option>
-          <option value="顏色異常">顏色異常（黑/紅/鮮黃）</option>
-          <option value="偏乾少">偏乾少</option>
-        </select>
-
-        <label>精神 / 異常備註（可留空）</label>
-        <input id="note" type="text" placeholder="例如：換羽期、食慾正常" />
-
-        <div id="warnBox" class="alert"></div>
-        <button class="btn btn-primary" onclick="addLog()">＋ 儲存今日紀錄</button>
-
-        <div class="btn-row">
-          <button class="btn-secondary" onclick="exportCSV()">匯出 CSV 備份</button>
-          <button class="btn-secondary" onclick="document.getElementById('importFile').click()">匯入備份檔</button>
-          <input id="importFile" type="file" accept=".csv" class="hidden" onchange="importCSV(event)" />
-        </div>
-
-        <div class="tip-box">
-          <strong style="color:#2D6A4F;">小提醒：</strong>
-          加入主畫面後，每天固定從<strong>同一個桌面圖示</strong>打開，紀錄就會一直在。偶爾點一下「匯出 CSV 備份」存進雲碟，換手機也能安心留著。
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="filter-row">
-          <div class="card-title" style="margin:0;">最近紀錄</div>
-          <select id="birdFilter" onchange="render()">
-            <option value="ALL">全部小雞</option>
-          </select>
-        </div>
-        <div id="logList"><div class="log-meta">尚無紀錄，記下第一筆吧！</div></div>
-      </div>
-    </div>
-
-    <!-- 飲食頁 -->
-    <div id="tab-food" class="hidden">
-      <div class="card">
-        <div class="card-title">黃金飲食比例參考</div>
-        <p style="font-size:13px; color:var(--muted); margin:0; line-height:1.7;">
-          • <strong>滋養丸</strong>：60%–70%（日常主食基礎）<br/>
-          • <strong>新鮮蔬果</strong>：20%–30%（深綠、紅橙色蔬菜為主）<br/>
-          • <strong>種子堅果</strong>：5%–10%（主要當訓練獎勵）
+  <main class="max-w-lg mx-auto px-4 pt-4 space-y-4">
+    <!-- ==================== 分頁 1：技能樹 & 訓練打卡 ==================== -->
+    <section id="tab-training" class="space-y-4">
+      <div class="bg-amber-50 border border-brand-amber/30 rounded-2xl px-3.5 py-2.5 flex items-start gap-2.5 shadow-sm">
+        <span class="text-base leading-none mt-0.5">💡</span>
+        <p class="text-xs text-amber-900 leading-relaxed">
+          <span class="font-bold">訓練小守則：</span>見到退縮、炸毛或瞳孔收縮就即刻收手，唔好硬頂；每日 2–3 次，每次 3–5 分鐘就夠。
         </p>
       </div>
-      <div class="card">
-        <div class="card-title">食物紅綠燈速查</div>
-        <div class="traffic">
-          <div class="t-box t-green"><strong>🟢 綠燈（安心每日吃）：</strong>西蘭花、羽衣甘藍、紅蘿蔔、彩椒、南瓜、煮熟地瓜、小黃瓜</div>
-          <div class="t-box t-yellow"><strong>🟡 黃燈（適量當點心）：</strong>蘋果（必須去籽）、藍莓、木瓜、無調味葵花籽、核桃、杏仁</div>
-          <div class="t-box t-red"><strong>🔴 紅燈（絕對嚴禁）：</strong>酪梨、巧克力、咖啡因、酒精、洋蔥、大蒜、蘋果籽/櫻桃核、高鹽油食物</div>
-        </div>
-      </div>
-    </div>
 
-    <!-- 訓練頁 -->
-    <div id="tab-train" class="hidden">
-      <div class="card">
-        <div class="card-title">1. 上手（Step Up）</div>
-        <p style="font-size:13px; color:var(--muted); margin:0; line-height:1.7;">
-          ① 響片聲（或說「好」）後 1 秒內給一小口獎勵，建立連結。<br/>
-          ② 手指輕抵腹部下方，另一手拿零食在後方引導向前踏步。<br/>
-          ③ 踏上立刻獎勵；每次練習不超過 5–10 分鐘。
-        </p>
+      <!-- 技能樹主卡 -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-brand-green/10 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold text-brand-ink">鸚鵡技能樹（第 1–11 課免費）</h2>
+            <p class="text-[11px] text-brand-muted">目前對象：<span id="treeBirdLabel" class="font-semibold text-brand-green">小雞</span>｜點選課程睇目的同教學</p>
+          </div>
+          <span id="treeProgressPct" class="text-xs font-bold text-brand-green bg-brand-green/10 px-2.5 py-1 rounded-full">0%</span>
+        </div>
+
+        <div class="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
+          <div id="treeProgressBar" class="h-full bg-brand-green rounded-full transition-all duration-300" style="width: 0%;"></div>
+        </div>
+
+        <div id="treeStageCounts" class="grid grid-cols-4 gap-1.5 text-center text-[10px]"></div>
+
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-brand-muted px-1">
+          <span class="flex items-center gap-1"><span class="w-4 h-0 border-t-2 border-dashed border-gray-300"></span>未解鎖</span>
+          <span class="flex items-center gap-1"><span class="w-4 h-0 border-t-2 border-brand-amber"></span>練習中</span>
+          <span class="flex items-center gap-1"><span class="w-4 h-0 border-t-2 border-brand-green"></span>穩定</span>
+          <span class="flex items-center gap-1"><span class="w-4 h-0 border-t-[3px] border-amber-500"></span>到處做到</span>
+          <span class="flex items-center gap-1"><span class="text-[10px]">🔒</span>進階付費／敬請期待</span>
+        </div>
+
+        <!-- 樹型圖容器 -->
+        <div id="treeViewport" class="relative w-full overflow-x-auto pb-2 -mx-1 px-1">
+          <div id="treeCanvas" class="relative min-w-[680px] h-[520px] rounded-2xl border border-brand-green/10 overflow-hidden bg-brand-cream/30">
+            <div class="pointer-events-none absolute inset-0 grid grid-cols-4">
+              <div class="bg-[#EFE9DC]/65 border-r border-dashed border-amber-800/15 flex flex-col justify-between p-2">
+                <span class="inline-flex items-center justify-center self-center text-[10px] font-bold tracking-wide text-amber-900/80 bg-white/80 border border-amber-800/15 rounded-full px-2.5 py-0.5 shadow-sm">
+                  基礎適應
+                </span>
+                <span class="text-[9px] text-center text-amber-900/50">信任與標記</span>
+              </div>
+              <div class="bg-[#E6EFE9]/60 border-r border-dashed border-brand-green/15 flex flex-col justify-between p-2">
+                <span class="inline-flex items-center justify-center self-center text-[10px] font-bold tracking-wide text-brand-green bg-white/80 border border-brand-green/20 rounded-full px-2.5 py-0.5 shadow-sm">
+                  日常配合
+                </span>
+                <span class="text-[9px] text-center text-brand-green/55">上手與照護脫敏</span>
+              </div>
+              <div class="bg-[#F6F4EF]/70 border-r border-dashed border-brand-green/15 flex flex-col justify-between p-2">
+                <span class="inline-flex items-center justify-center self-center text-[10px] font-bold tracking-wide text-emerald-700 bg-white/80 border border-emerald-600/20 rounded-full px-2.5 py-0.5 shadow-sm">
+                  互動花式
+                </span>
+                <span class="text-[9px] text-center text-emerald-700/55">體態與物件互動</span>
+              </div>
+              <div class="bg-[#FAF3E3]/55 flex flex-col justify-between p-2">
+                <span class="inline-flex items-center justify-center self-center text-[10px] font-bold tracking-wide text-amber-700 bg-white/80 border border-amber-500/25 rounded-full px-2.5 py-0.5 shadow-sm">
+                  實用與飛行
+                </span>
+                <span class="text-[9px] text-center text-amber-700/55">喚回與環境配合</span>
+              </div>
+            </div>
+
+            <svg id="treeSvg" class="absolute inset-0 w-full h-full pointer-events-none z-10"></svg>
+            <div id="treeNodes" class="relative w-full h-full z-20"></div>
+          </div>
+        </div>
+        <p class="text-[10px] text-brand-muted text-center">← 可左右滑動睇晒成棵技能樹 →</p>
       </div>
-      <div class="card">
-        <div class="card-title">2. 定點觸碰 & 轉圈</div>
-        <p style="font-size:13px; color:var(--muted); margin:0; line-height:1.7;">
-          用訓練棒或筷子讓小雞用喙輕碰棒頭即給獎；學會後用棒頭畫圈就能引導「轉圈」。
-        </p>
+
+      <!-- 30 秒訓練速記表單 -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-brand-green/10 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-bold text-brand-ink">30 秒訓練速記</h2>
+          <span class="text-[10px] text-brand-muted">自動存於本機</span>
+        </div>
+
+        <form id="trainingForm" class="space-y-3">
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-semibold text-brand-muted mb-1">日期</label>
+              <input id="trDate" type="date" required class="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm bg-brand-cream/40 focus:outline-none focus:ring-2 focus:ring-brand-green/30" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-brand-muted mb-1">練習時間（分鐘）</label>
+              <input id="trDuration" type="number" min="1" max="60" value="4" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm bg-brand-cream/40 focus:outline-none focus:ring-2 focus:ring-brand-green/30" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-semibold text-brand-muted mb-1">練習技能</label>
+            <select id="trSkill" required class="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm bg-brand-cream/40 focus:outline-none focus:ring-2 focus:ring-brand-green/30"></select>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-semibold text-brand-muted mb-1">今次結果</label>
+              <select id="trOutcome" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm bg-brand-cream/40 focus:outline-none focus:ring-2 focus:ring-brand-green/30">
+                <option value="順暢完成">順暢完成</option>
+                <option value="部分做到">部分做到</option>
+                <option value="有遲疑">有遲疑</option>
+                <option value="退縮／想咬">退縮／想咬</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-brand-muted mb-1">零食獎勵</label>
+              <input id="trReward" type="text" placeholder="例：小米穗少許" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm bg-brand-cream/40 focus:outline-none focus:ring-2 focus:ring-brand-green/30" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-semibold text-brand-muted mb-1">環境／狀態備註（可選）</label>
+            <input id="trNote" type="text" placeholder="例：開緊冷氣有點分心" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm bg-brand-cream/40 focus:outline-none focus:ring-2 focus:ring-brand-green/30" />
+          </div>
+
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-brand-green text-white text-sm font-bold shadow-sm active:scale-[0.98] transition">
+            儲存訓練紀錄
+          </button>
+        </form>
       </div>
-      <div class="card">
-        <div class="card-title">3. 咬人處理原則</div>
-        <p style="font-size:13px; color:var(--muted); margin:0; line-height:1.7;">
-          先觀察警訊（瞳孔縮放、尾羽張開、身體壓低）。若被咬請<strong>保持冷靜不尖叫</strong>，平穩放回棲木後冷處理 1–2 分鐘。
+
+      <!-- 最近訓練紀錄 -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-brand-green/10 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-bold text-brand-ink">最近訓練紀錄</h2>
+          <button id="exportTrainingCsvBtn" type="button" class="text-[11px] font-semibold text-brand-green bg-brand-green/10 px-2.5 py-1 rounded-full active:scale-95 transition">
+            匯出 CSV
+          </button>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <div class="rounded-xl bg-brand-cream/60 p-2.5">
+            <div id="statTrCount" class="text-lg font-bold text-brand-green">0</div>
+            <div class="text-[10px] text-brand-muted">近 7 日次數</div>
+          </div>
+          <div class="rounded-xl bg-brand-cream/60 p-2.5">
+            <div id="statTrRate" class="text-lg font-bold text-brand-amber">0%</div>
+            <div class="text-[10px] text-brand-muted">順暢比率</div>
+          </div>
+          <div class="rounded-xl bg-brand-cream/60 p-2.5">
+            <div id="statTrWeightDiff" class="text-lg font-bold text-brand-ink">--</div>
+            <div class="text-[10px] text-brand-muted">磅重對照</div>
+          </div>
+        </div>
+
+        <div id="trainingLogList" class="space-y-2 max-h-64 overflow-y-auto no-scrollbar"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 分頁 2：健康磅重 ==================== -->
+    <section id="tab-health" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-brand-green/10 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-bold text-brand-ink">品種與參考體重範圍</h2>
+          <span class="text-[10px] text-brand-muted">僅供日常對照</span>
+        </div>
+        <select id="speciesSelect" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm bg-brand-cream/40 focus:outline-none focus:ring-2 focus:ring-brand-green/30"></select>
+        <div id="speciesRangeBanner" class="rounded-xl bg-brand-cream/70 border border-brand-green/15 px-3 py-2 text-xs text-brand-ink flex items-center justify-between">
+          <span id="speciesRangeText">參考範圍：--</span>
+          <span id="speciesStatusBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-gray-100 text-gray-500">未有磅重</span>
+        </div>
+        <p class="text-[10px] text-brand-muted">※ 體重範圍會因個體體型、年齡及亞種而異，只作日常記錄參考，非醫療診斷。</p>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-brand-green/10 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-bold text-brand-ink">30 秒磅重打卡</h2>
+          <span class="text-[10px] text-brand-muted">配合訓練防餵過龍</span>
+        </div>
+
+        <form id="healthForm" class="space-y-3">
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-semibold text-brand-muted mb-1">日期</label>
+              <input id="hlDate" type="date" required class="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm bg-brand-cream/40 focus:outline-none focus:ring-2 focus:ring-brand-green/30" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-brand-muted mb-1">磅重（g）</label>
+              <input id="hlWeight" type="number" step="0.1" min="5" max="2000" placeholder="例：68.5" required class="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm bg-brand-cream/40 focus:outline-none focus:ring-2 focus:ring-brand-green/30" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-semibold text-brand-muted mb-1.5">狀態標記（可多選）</label>
+            <div id="hlTagGroup" class="flex flex-wrap gap-1.5">
+              <button type="button" data-tag="正常精靈" class="tag-chip px-2.5 py-1 rounded-full text-xs border border-gray-200 bg-brand-cream/50 text-brand-ink transition">正常精靈</button>
+              <button type="button" data-tag="換羽中" class="tag-chip px-2.5 py-1 rounded-full text-xs border border-gray-200 bg-brand-cream/50 text-brand-ink transition">換羽中</button>
+              <button type="button" data-tag="炸毛" class="tag-chip px-2.5 py-1 rounded-full text-xs border border-gray-200 bg-brand-cream/50 text-brand-ink transition">炸毛</button>
+              <button type="button" data-tag="沒精神" class="tag-chip px-2.5 py-1 rounded-full text-xs border border-gray-200 bg-brand-cream/50 text-brand-ink transition">沒精神</button>
+              <button type="button" data-tag="晨便偏稀" class="tag-chip px-2.5 py-1 rounded-full text-xs border border-gray-200 bg-brand-cream/50 text-brand-ink transition">晨便偏稀</button>
+              <button type="button" data-tag="水便" class="tag-chip px-2.5 py-1 rounded-full text-xs border border-gray-200 bg-brand-cream/50 text-brand-ink transition">水便</button>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-semibold text-brand-muted mb-1">備註（可選）</label>
+            <input id="hlNote" type="text" placeholder="例：尋晚轉咗新滋養丸" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm bg-brand-cream/40 focus:outline-none focus:ring-2 focus:ring-brand-green/30" />
+          </div>
+
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-brand-green text-white text-sm font-bold shadow-sm active:scale-[0.98] transition">
+            儲存磅重紀錄
+          </button>
+        </form>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-brand-green/10 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-bold text-brand-ink">最近磅重紀錄</h2>
+          <button id="exportHealthCsvBtn" type="button" class="text-[11px] font-semibold text-brand-green bg-brand-green/10 px-2.5 py-1 rounded-full active:scale-95 transition">
+            匯出 CSV
+          </button>
+        </div>
+        <div id="healthLogList" class="space-y-2 max-h-60 overflow-y-auto no-scrollbar"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 底部雙分頁導覽列 -->
+  <nav class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-brand-green/10">
+    <div class="max-w-lg mx-auto grid grid-cols-2">
+      <button type="button" data-tab="training" class="nav-btn py-2.5 flex flex-col items-center gap-0.5 text-brand-green font-bold transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18m0-12l-5-3m5 3l5-3m-5 9l-5-3m5 3l5-3"></path>
+        </svg>
+        <span class="text-[11px]">技能樹</span>
+      </button>
+      <button type="button" data-tab="health" class="nav-btn py-2.5 flex flex-col items-center gap-0.5 text-brand-muted font-medium transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 12h4l3-7 4 14 3-7h4"></path>
+        </svg>
+        <span class="text-[11px]">健康磅重</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- 技能詳情底部抽屜（含目的與分步教學） -->
+  <div id="skillDrawerBackdrop" class="hidden fixed inset-0 z-40 bg-black/40 backdrop-blur-[1px] flex items-end justify-center">
+    <div class="w-full max-w-lg bg-white rounded-t-3xl p-5 shadow-2xl space-y-4 max-h-[85vh] overflow-y-auto no-scrollbar">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span id="drawerCategoryBadge" class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full mb-1">基礎適應</span>
+          <h3 id="drawerSkillName" class="text-base font-bold text-brand-ink">技能名稱</h3>
+        </div>
+        <button id="closeDrawerBtn" type="button" class="w-8 h-8 rounded-full bg-gray-100 text-gray-600 flex items-center justify-center font-bold shrink-0">✕</button>
+      </div>
+
+      <div class="rounded-xl bg-brand-green/5 border border-brand-green/15 p-3 space-y-1">
+        <div class="text-[11px] font-bold text-brand-green">🎯 學習目的</div>
+        <p id="drawerSkillGoal" class="text-xs text-brand-ink leading-relaxed"></p>
+      </div>
+
+      <div id="drawerStepsBox" class="rounded-xl bg-brand-cream/70 border border-gray-200/70 p-3 space-y-1.5">
+        <div class="text-[11px] font-bold text-brand-ink">📝 分步教學</div>
+        <ol id="drawerSkillSteps" class="list-decimal list-inside space-y-1 text-xs text-brand-ink/90 leading-relaxed"></ol>
+      </div>
+
+      <p id="drawerSkillTip" class="text-[11px] text-amber-900 bg-amber-50 border border-brand-amber/30 rounded-xl p-2.5 leading-relaxed"></p>
+
+      <div id="drawerUnlockedArea" class="space-y-4">
+        <div>
+          <div class="text-[11px] font-semibold text-brand-muted mb-2">更新目前進度</div>
+          <div id="drawerStageBtns" class="grid grid-cols-2 gap-2">
+            <button type="button" data-stage="未解鎖" class="stage-opt py-2 rounded-xl border text-xs font-semibold transition">未解鎖</button>
+            <button type="button" data-stage="練習中" class="stage-opt py-2 rounded-xl border text-xs font-semibold transition">練習中</button>
+            <button type="button" data-stage="穩定" class="stage-opt py-2 rounded-xl border text-xs font-semibold transition">穩定</button>
+            <button type="button" data-stage="到處做到" class="stage-opt py-2 rounded-xl border text-xs font-semibold transition">到處做到</button>
+          </div>
+        </div>
+
+        <button id="drawerQuickLogBtn" type="button" class="w-full py-2.5 rounded-xl bg-brand-green text-white text-sm font-bold shadow-sm active:scale-[0.98] transition">
+          帶入「30 秒訓練速記」
+        </button>
+      </div>
+
+      <div id="drawerLockedArea" class="hidden rounded-2xl bg-amber-50 border border-brand-amber/30 p-4 text-center space-y-2">
+        <div class="text-xl">🔒</div>
+        <div class="text-xs font-bold text-amber-900">進階課程｜敬請期待</div>
+        <p class="text-[11px] text-amber-800/90 leading-relaxed">
+          呢一課屬於未來進階付費拆解內容（會連同更詳細嘅步驟同常見踩坑整理）。先玩熟第 1–11 課免費內容，之後隨時可以升級解鎖！
         </p>
       </div>
     </div>
   </div>
 
+  <!-- 多鸚鵡切換／新增視窗 -->
+  <div id="birdModal" class="hidden fixed inset-0 z-40 bg-black/40 backdrop-blur-[1px] flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-white rounded-3xl p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-bold text-brand-ink">切換或新增小雞</h3>
+        <button id="closeBirdModalBtn" type="button" class="w-7 h-7 rounded-full bg-gray-100 text-gray-600 flex items-center justify-center text-xs font-bold">✕</button>
+      </div>
+      <div id="birdListContainer" class="space-y-2 max-h-48 overflow-y-auto no-scrollbar"></div>
+      <div class="border-t border-gray-100 pt-3 space-y-2">
+        <div class="text-[11px] font-semibold text-brand-muted">新增小雞</div>
+        <input id="newBirdNameInput" type="text" placeholder="輸入小雞名（例：芒仔）" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm bg-brand-cream/40 focus:outline-none focus:ring-2 focus:ring-brand-green/30" />
+        <select id="newBirdSpeciesSelect" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm bg-brand-cream/40 focus:outline-none focus:ring-2 focus:ring-brand-green/30"></select>
+        <button id="addBirdBtn" type="button" class="w-full py-2 rounded-xl bg-brand-green text-white text-xs font-bold shadow-sm active:scale-[0.98] transition">
+          新增並切換
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast 提示 -->
+  <div id="toast" class="pointer-events-none fixed bottom-20 left-1/2 -translate-x-1/2 z-50 bg-brand-ink/90 text-white text-xs font-semibold px-4 py-2 rounded-full shadow-lg opacity-0 transition-opacity duration-200"></div>
+
   <script>
-    const KEY = 'feathernote_logs_v1';
-    const tabs = document.querySelectorAll('.tab');
-    tabs.forEach(t => t.addEventListener('click', () => {
-      tabs.forEach(x => x.classList.remove('active'));
-      t.classList.add('active');
-      ['track','food','train'].forEach(id => {
-        document.getElementById('tab-' + id).classList.toggle('hidden', id !== t.dataset.tab);
-      });
-    }));
+    const STORAGE_KEY = 'feathernote_v3_data';
 
-    function loadLogs() {
-      try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch { return []; }
-    }
-    function saveLogs(logs) { localStorage.setItem(KEY, JSON.stringify(logs)); }
+    const SPECIES_LIST = [
+      { id: 'budgie', name: '虎皮鸚鵡 (Budgie)', min: 30, max: 40 },
+      { id: 'parrotlet', name: '太平洋鸚鵡 (Parrotlet)', min: 25, max: 35 },
+      { id: 'lovebird', name: '愛情鳥 / 牡丹 (Lovebird)', min: 45, max: 60 },
+      { id: 'gcc', name: '小太陽 (Green-cheeked Conure)', min: 60, max: 80 },
+      { id: 'cockatiel', name: '玄鳳 / 雞尾 (Cockatiel)', min: 80, max: 110 },
+      { id: 'sun_conure', name: '金太陽 (Sun Conure)', min: 100, max: 130 },
+      { id: 'caique', name: '凱克 (Caique)', min: 135, max: 170 },
+      { id: 'senegal', name: '塞內加爾 (Senegal)', min: 120, max: 160 },
+      { id: 'monk', name: '和尚鸚鵡 (Quaker / Monk)', min: 90, max: 125 },
+      { id: 'irn', name: '月輪 / 紅領綠 (IRN)', min: 110, max: 145 },
+      { id: 'grey', name: '非洲灰鸚鵡 (African Grey)', min: 400, max: 550 },
+      { id: 'other', name: '其他 / 未指定', min: null, max: null }
+    ];
 
-    function addLog() {
-      const bird = document.getElementById('birdName').value.trim();
-      const weight = parseFloat(document.getElementById('weight').value);
-      const poop = document.getElementById('poop').value;
-      const note = document.getElementById('note').value.trim();
-      const warnBox = document.getElementById('warnBox');
-
-      if (!bird) {
-        warnBox.textContent = '請先輸入小雞名字或代號。';
-        warnBox.style.display = 'block';
-        return;
+    const SKILL_CATALOG = [
+      {
+        id: 'settle', lesson: 1, locked: false, name: '隔籠安心', cat: '基礎適應', col: 12.5, row: 24, prereq: [],
+        goal: '令新小雞明白「主人行埋嚟＝會有好嘢發生」，消除對人類同環境嘅戒心。',
+        steps: [
+          '喺距離鳥籠 1–2 步位置坐低，唔好直勾勾望實佢。',
+          '輕聲同佢講嘢，見佢放鬆就隔住籠條遞一細啖零食。',
+          '等佢肯主動行埋嚟接食，就代表建立到第一步信任。'
+        ],
+        tip: '提醒：如果佢即刻退後或炸毛，退後半步再試，唔好追住遞。'
+      },
+      {
+        id: 'hand_ok', lesson: 2, locked: false, name: '唔怕人手', cat: '基礎適應', col: 12.5, row: 52, prereq: ['settle'],
+        goal: '解除對「人手靠近」嘅恐懼，為之後上手（Step Up）同互動打底。',
+        steps: [
+          '打開籠門，手掌平放喺籠門邊唔郁，手心放少少佢最愛嘅零食。',
+          '等佢自己好奇行埋嚟食，過程中手指保持靜止唔好突然郁。',
+          '重複幾日直到佢一開門就放鬆行近你隻手。'
+        ],
+        tip: '提醒：每次練 3 分鐘就夠，佢食完行開即刻收手，唔好強求。'
+      },
+      {
+        id: 'target', lesson: 3, locked: false, name: '目標棒 Target', cat: '基礎適應', col: 12.5, row: 80, prereq: ['hand_ok'],
+        goal: '建立萬能溝通工具，之後教轉圈、上秤、入籠都係靠目標棒引導，唔使硬捉。',
+        steps: [
+          '準備一支乾淨長竹籤或筷子，放喺離佢嘴仔 2–3cm 位置。',
+          '只要佢好奇伸頭輕啄一下支棒，即刻講「Good！」（或按 Clicker）。',
+          '標記完即刻畀一細啖零食，重複 5–8 次佢就會明「啄棒＝有賞」。'
+        ],
+        tip: '提醒：唔好用支棒篤到佢個嘴，要由佢主動伸頭過嚟掂。'
+      },
+      {
+        id: 'step_up', lesson: 4, locked: false, name: '上手 Step Up', cat: '日常配合', col: 37.5, row: 18, prereq: ['target'],
+        goal: '最實用嘅日常指令，方便安全帶小雞出籠、返籠同移動。',
+        steps: [
+          '將手指（或手背／T 型棲木）水平放喺佢胸口對下、腳仔對上位置。',
+          '另一隻手拎零食放喺手指後面，同時講口令「Step Up / 上手」。',
+          '佢一隻腳踩上嚟就讚「Good！」同獎勵；熟咗先要求兩隻腳企穩。'
+        ],
+        tip: '提醒：切忌用手指硬頂佢個肚迫佢上，退縮就收手等一陣再試。'
+      },
+      {
+        id: 'scale_ok', lesson: 5, locked: false, name: '上秤企定', cat: '日常配合', col: 37.5, row: 40, prereq: ['target'],
+        goal: '令小雞自願企上電子秤磅重，無壓力追蹤每日體重變化。',
+        steps: [
+          '將電子秤平放枱面，喺秤面放幾粒零食由佢自己行上去食。',
+          '熟習後用目標棒引導佢踩上秤面企定 2–3 秒。',
+          '見佢站穩唔郁即刻標記「Good！」＋獎勵。'
+        ],
+        tip: '提醒：如果佢怕平滑膠面，可以喺秤面鋪張薄紙巾（先歸零）。'
+      },
+      {
+        id: 'cage_in', lesson: 6, locked: false, name: '自願返籠', cat: '日常配合', col: 37.5, row: 62, prereq: ['target'],
+        goal: '避免放飛完要追住捉返入籠，減少人雀角力同驚嚇。',
+        steps: [
+          '平時放飛中途，間中用目標棒引佢入籠食粒零食，但唔好關門。',
+          '再放出嚟繼續玩，令佢唔覺得「入籠＝無得玩」。',
+          '之後配合口令「返屋企」引導佢行入去，食完先輕輕關門。'
+        ],
+        tip: '提醒：如果每次一入籠即刻熄燈關門，佢好快會抗拒返籠。'
+      },
+      {
+        id: 'towel_ok', lesson: 7, locked: false, name: '毛巾脫敏', cat: '日常配合', col: 37.5, row: 84, prereq: ['hand_ok'],
+        goal: '減低小雞對毛巾嘅恐懼，日後睇醫生檢查、剪甲或包覆保溫會平靜好多。',
+        steps: [
+          '先將摺好嘅乾淨毛巾放喺籠外遠少少位置，每次望到就畀零食。',
+          '慢慢將毛巾移近到佢身邊，或者放幾粒零食喺毛巾上面由佢踩。',
+          '熟咗可以輕輕揭起一角蓋下腳仔 1 秒就即刻獎勵。'
+        ],
+        tip: '提醒：過程一定要慢，唔好一嚟就用毛巾冚住成隻雀。'
+      },
+      {
+        id: 'turn', lesson: 8, locked: false, name: '轉圈 Turn', cat: '互動花式', col: 62.5, row: 12, prereq: ['target'],
+        goal: '最容易成功嘅入門花式，幫小雞建立自信同增加互動樂趣。',
+        steps: [
+          '先喺佢面前出示目標棒，引起佢注意。',
+          '用目標棒繞住佢頭頂左邊或右邊慢慢畫一個細圈。',
+          '等佢跟住轉返轉頭完成一圈，即刻標記「Good！」＋獎勵。'
+        ],
+        tip: '提醒：初學可以分半圈獎一次，熟咗先一次過畫成個圈。'
+      },
+      {
+        id: 'wave', lesson: 9, locked: false, name: '揮手 Wave', cat: '互動花式', col: 62.5, row: 31, prereq: ['step_up'],
+        goal: '可愛又吸睛嘅互動招式，同時鍛鍊小雞對肢體指令嘅反應。',
+        steps: [
+          '做一次正常 Step Up 動作，但手指伸到佢面前時停慢半秒。',
+          '當佢準備踩上嚟而抬起單腳嘅一瞬間，即刻抽開少少手指並講「Good！」。',
+          '畀零食獎勵，重複幾次佢就會學識「抬起腳仔＝有賞」。'
+        ],
+        tip: '提醒：動作要快而準，喺腳仔仲喺半空時就要標記獎勵。'
+      },
+      {
+        id: 'nod', lesson: 10, locked: false, name: '點頭搖頭', cat: '互動花式', col: 62.5, row: 50, prereq: ['target'],
+        goal: '訓練細微動作配合同專注力，唔使郁大範圍都玩到。',
+        steps: [
+          '用目標棒放喺佢視線前方，輕輕上下郁動 2–3cm。',
+          '佢跟住點一下頭就即刻標記獎勵；左右搖頭就用同樣方法。',
+          '動作熟練後慢慢加入口令「點頭」或「搖頭」。'
+        ],
+        tip: '提醒：一次只集中教一個方向（先熟點頭，再教搖頭），避免混淆。'
+      },
+      {
+        id: 'tunnel', lesson: 11, locked: false, name: '穿手圈 Tunnel', cat: '互動花式', col: 62.5, row: 69, prereq: ['target'],
+        goal: '提升小雞膽量同身體協調度，進一步強化佢對你隻手嘅信任。',
+        steps: [
+          '用拇指同食指（或成隻手）圍出一個夠寬鬆嘅圓圈，唔好太窄。',
+          '喺圈另一邊伸入目標棒或零食，引佢行過個圈。',
+          '佢一鑽到頭甚至成個身穿過去，即刻讚「Good！」同畀獎勵。'
+        ],
+        tip: '提醒：千祈唔好用隻手夾實佢，要等佢自由自在穿過。'
+      },
+      {
+        id: 'fetch', lesson: 12, locked: true, name: '叼細波／物件', cat: '互動花式', col: 62.5, row: 88, prereq: ['target'],
+        goal: '進階物件互動訓練，提升解謎興趣與腦力刺激。',
+        steps: [],
+        tip: '屬於未來進階付費拆解課程內容，敬請期待。'
+      },
+      {
+        id: 'crate', lesson: 13, locked: true, name: '入外出籠', cat: '實用與飛行', col: 87.5, row: 18, prereq: ['cage_in', 'towel_ok'],
+        goal: '減少帶小雞睇醫生或出門時嘅壓力同抗拒。',
+        steps: [],
+        tip: '屬於未來進階付費拆解課程內容，敬請期待。'
+      },
+      {
+        id: 'recall', lesson: 14, locked: true, name: '短距離喚回', cat: '實用與飛行', col: 87.5, row: 40, prereq: ['step_up', 'wave'],
+        goal: '喺安全室內環境訓練定點飛手喚回，增加運動量與互動默契。',
+        steps: [],
+        tip: '屬於未來進階付費拆解課程內容，敬請期待。'
+      },
+      {
+        id: 'wings', lesson: 15, locked: true, name: '張開翼 Wings', cat: '實用與飛行', col: 87.5, row: 62, prereq: ['turn'],
+        goal: '喺指令下主動打開雙翼，好玩之餘亦方便檢查羽毛健康。',
+        steps: [],
+        tip: '屬於未來進階付費拆解課程內容，敬請期待。'
+      },
+      {
+        id: 'station', lesson: 16, locked: true, name: '定點企站', cat: '實用與飛行', col: 87.5, row: 84, prereq: ['cage_in'],
+        goal: '令小雞可以安心喺指定站架等待，提升日常相處安全感。',
+        steps: [],
+        tip: '屬於未來進階付費拆解課程內容，敬請期待。'
       }
-      if (!weight || weight <= 0) {
-        warnBox.textContent = '請輸入正確的體重數字 (g)。';
-        warnBox.style.display = 'block';
-        return;
-      }
+    ];
 
-      const logs = loadLogs();
-      const prev = logs.find(l => l.bird === bird);
-      let diffPct = null;
-      if (prev) diffPct = ((weight - prev.weight) / prev.weight) * 100;
+    const STAGE_LABELS = ['未解鎖', '練習中', '穩定', '到處做到'];
 
-      if (diffPct !== null && diffPct <= -5) {
-        warnBox.textContent = `⚠️ 注意：${bird} 較上次下降 ${Math.abs(diffPct).toFixed(1)}%（超過 5% 警訊線），建議密切觀察食慾與排便狀況。`;
-        warnBox.style.display = 'block';
-      } else {
-        warnBox.style.display = 'none';
-      }
-
-      const today = new Date().toISOString().slice(0, 10);
-      logs.unshift({ id: Date.now() + Math.floor(Math.random()*1000), date: today, bird, weight, diffPct, poop, note });
-      saveLogs(logs);
-      document.getElementById('weight').value = '';
-      document.getElementById('note').value = '';
-      render();
+    function todayISO() {
+      const d = new Date();
+      return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
     }
 
-    function delLog(id) {
-      if (!confirm('確定刪除這筆紀錄？')) return;
-      saveLogs(loadLogs().filter(l => l.id !== id));
-      render();
+    function normalizeStage(val) {
+      if (val === '泛化完成' || val === '新環境穩定') return '到處做到';
+      return STAGE_LABELS.includes(val) ? val : '未解鎖';
     }
 
-    function updateFilterOptions(logs) {
-      const sel = document.getElementById('birdFilter');
-      const current = sel.value;
-      const names = [...new Set(logs.map(l => l.bird))];
-      sel.innerHTML = '<option value="ALL">全部小雞</option>' +
-        names.map(n => `<option value="${n.replace(/"/g,'&quot;')}">${n}</option>`).join('');
-      sel.value = names.includes(current) ? current : 'ALL';
+    function createEmptySkills() {
+      const skills = {};
+      SKILL_CATALOG.forEach(s => { skills[s.id] = '未解鎖'; });
+      return skills;
     }
 
-    function render() {
-      const logs = loadLogs();
-      updateFilterOptions(logs);
-      const filter = document.getElementById('birdFilter').value;
-      const shown = filter === 'ALL' ? logs : logs.filter(l => l.bird === filter);
-      const el = document.getElementById('logList');
-
-      if (!shown.length) {
-        el.innerHTML = '<div class="log-meta">尚無紀錄，記下第一筆吧！</div>';
-        return;
-      }
-
-      el.innerHTML = shown.map(l => {
-        const diffText = l.diffPct === null || l.diffPct === undefined ? '' :
-          `<span class="badge ${l.diffPct <= -5 ? 'badge-bad' : 'badge-ok'}">${l.diffPct > 0 ? '+' : ''}${Number(l.diffPct).toFixed(1)}%</span>`;
-        const poopBadge = l.poop === '正常成型' ? 'badge-ok' : (l.poop === '顏色異常' ? 'badge-bad' : 'badge-warn');
-        return `
-          <div class="log-item">
-            <div>
-              <strong>${l.bird}</strong> · ${l.weight}g ${diffText}
-              <div class="log-meta">${l.date} · <span class="badge ${poopBadge}">${l.poop}</span>${l.note ? ' · ' + l.note : ''}</div>
-            </div>
-            <button class="del-btn" onclick="delLog(${l.id})" title="刪除">✕</button>
-          </div>`;
-      }).join('');
-    }
-
-    function exportCSV() {
-      const logs = loadLogs();
-      if (!logs.length) return alert('目前沒有可匯出的紀錄');
-      const header = 'date,bird,weight_g,diff_pct,poop,note\n';
-      const rows = logs.map(l => {
-        const safeBird = (l.bird || '').replace(/"/g, '""');
-        const safeNote = (l.note || '').replace(/"/g, '""');
-        const diff = (l.diffPct === null || l.diffPct === undefined) ? '' : Number(l.diffPct).toFixed(1);
-        return `${l.date},"${safeBird}",${l.weight},${diff},"${l.poop}","${safeNote}"`;
-      }).join('\n');
-      const blob = new Blob(['\uFEFF' + header + rows], { type: 'text/csv;charset=utf-8;' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'feathernote_backup.csv';
-      a.click();
-    }
-
-    function importCSV(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = e => {
-        const text = e.target.result.replace(/^\uFEFF/, '');
-        const lines = text.split(/\r?\n/).filter(l => l.trim());
-        if (lines.length <= 1) return alert('備份檔沒有資料');
-        const parsed = [];
-        for (let i = 1; i < lines.length; i++) {
-          const cols = lines[i].match(/(".*?"|[^",\s]+)(?=\s*,|\s*$)/g);
-          if (!cols || cols.length < 5) continue;
-          const clean = s => (s || '').replace(/^"|"$/g, '').replace(/""/g, '"');
-          parsed.push({
-            id: Date.now() + i,
-            date: clean(cols[0]),
-            bird: clean(cols[1]),
-            weight: parseFloat(clean(cols[2])),
-            diffPct: clean(cols[3]) === '' ? null : parseFloat(clean(cols[3])),
-            poop: clean(cols[4]),
-            note: cols[5] ? clean(cols[5]) : ''
-          });
-        }
-        if (parsed.length) {
-          saveLogs(parsed);
-          render();
-          alert(`已成功匯入 ${parsed.length} 筆紀錄！`);
-        }
-        event.target.value = '';
+    function createBird(name, species = 'gcc') {
+      return {
+        id: 'bird_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        name: name || '小雞',
+        species,
+        skills: createEmptySkills(),
+        trainingLogs: [],
+        healthLogs: []
       };
-      reader.readAsText(file, 'utf-8');
     }
 
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
+    function defaultState() {
+      const first = createBird('小雞', 'gcc');
+      return { activeBirdId: first.id, birds: [first] };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed.birds) || parsed.birds.length === 0) return defaultState();
+        parsed.birds.forEach(b => {
+          b.skills = { ...createEmptySkills(), ...(b.skills || {}) };
+          b.trainingLogs = Array.isArray(b.trainingLogs) ? b.trainingLogs : [];
+          b.healthLogs = Array.isArray(b.healthLogs) ? b.healthLogs : [];
+          if (!b.species) b.species = 'other';
+        });
+        if (!parsed.birds.some(b => b.id === parsed.activeBirdId)) {
+          parsed.activeBirdId = parsed.birds[0].id;
+        }
+        return parsed;
+      } catch (e) {
+        return defaultState();
+      }
+    }
+
+    let state = loadState();
+    let activeSkillId = null;
+    let selectedTags = new Set();
+
+    function getCurrentBird() {
+      return state.birds.find(b => b.id === state.activeBirdId) || state.birds[0];
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast('儲存失敗，請檢查瀏覽器空間');
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('opacity-0'), 2000);
+    }
+
+    function getNodeStyle(stage) {
+      if (stage === '到處做到') return { card: 'bg-gradient-to-br from-amber-50 to-white border-2 border-amber-500 shadow-md ring-2 ring-amber-200/70', dot: 'bg-amber-500', text: 'text-amber-700', stroke: '#D97706', strokeWidth: '3', dash: '' };
+      if (stage === '穩定') return { card: 'bg-white border-2 border-brand-green shadow-sm', dot: 'bg-brand-green', text: 'text-brand-green', stroke: '#2D6A4F', strokeWidth: '2.5', dash: '' };
+      if (stage === '練習中') return { card: 'bg-amber-50/50 border-2 border-brand-amber shadow-sm', dot: 'bg-brand-amber', text: 'text-amber-700', stroke: '#E09F3E', strokeWidth: '2', dash: '' };
+      return { card: 'bg-white/90 border border-gray-200 shadow-sm opacity-90', dot: 'bg-gray-300', text: 'text-gray-400', stroke: '#CBD5E1', strokeWidth: '1.6', dash: '5 4' };
+    }
+
+    function renderBirdHeader() {
+      const bird = getCurrentBird();
+      document.getElementById('headerBirdName').textContent = bird.name;
+      document.getElementById('treeBirdLabel').textContent = bird.name;
+    }
+
+    function renderSpeciesSelects() {
+      const opts = SPECIES_LIST.map(sp => {
+        const rangeTxt = sp.min !== null ? `（${sp.min}–${sp.max}g）` : '';
+        return `<option value="${sp.id}">${sp.name} ${rangeTxt}</option>`;
+      }).join('');
+      document.getElementById('speciesSelect').innerHTML = opts;
+      document.getElementById('newBirdSpeciesSelect').innerHTML = opts;
+    }
+
+    function renderSpeciesBanner() {
+      const bird = getCurrentBird();
+      const sp = SPECIES_LIST.find(x => x.id === bird.species) || SPECIES_LIST[SPECIES_LIST.length - 1];
+      document.getElementById('speciesSelect').value = sp.id;
+      const rangeText = document.getElementById('speciesRangeText');
+      const badge = document.getElementById('speciesStatusBadge');
+
+      if (sp.min === null) {
+        rangeText.textContent = '參考範圍：未指定品種';
+        badge.textContent = '無對照';
+        badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-gray-100 text-gray-500';
+        return;
+      }
+
+      rangeText.textContent = `常見範圍：${sp.min} – ${sp.max} g`;
+      const hLogs = [...bird.healthLogs].sort((a, b) => (b.date + b.id).localeCompare(a.date + a.id));
+      if (hLogs.length === 0) {
+        badge.textContent = '未有磅重';
+        badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-gray-100 text-gray-500';
+        return;
+      }
+      const latest = Number(hLogs[0].weight);
+      if (latest < sp.min) {
+        badge.textContent = `最新 ${latest.toFixed(1)}g｜低於範圍`;
+        badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800';
+      } else if (latest > sp.max) {
+        badge.textContent = `最新 ${latest.toFixed(1)}g｜高於範圍`;
+        badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800';
+      } else {
+        badge.textContent = `最新 ${latest.toFixed(1)}g｜範圍內`;
+        badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-brand-green/15 text-brand-green';
+      }
+    }
+
+    function renderSkillTree() {
+      const bird = getCurrentBird();
+      const svg = document.getElementById('treeSvg');
+      const nodesLayer = document.getElementById('treeNodes');
+      svg.innerHTML = '';
+      nodesLayer.innerHTML = '';
+
+      const counts = { '未解鎖': 0, '練習中': 0, '穩定': 0, '到處做到': 0 };
+      const skillMap = {};
+      SKILL_CATALOG.forEach(s => {
+        skillMap[s.id] = s;
+        if (!s.locked) counts[normalizeStage(bird.skills[s.id])]++;
+      });
+
+      const canvasW = 680;
+      const canvasH = 520;
+      svg.setAttribute('viewBox', `0 0 ${canvasW} ${canvasH}`);
+
+      SKILL_CATALOG.forEach(target => {
+        if (!target.prereq || target.prereq.length === 0) return;
+        const targetStyle = target.locked
+          ? { stroke: '#E2E8F0', strokeWidth: '1.4', dash: '4 4' }
+          : getNodeStyle(normalizeStage(bird.skills[target.id]));
+        const x2 = (target.col / 100) * canvasW;
+        const y2 = (target.row / 100) * canvasH;
+
+        target.prereq.forEach(pid => {
+          const parent = skillMap[pid];
+          if (!parent) return;
+          const x1 = (parent.col / 100) * canvasW;
+          const y1 = (parent.row / 100) * canvasH;
+          const cx = (x1 + x2) / 2;
+
+          const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          path.setAttribute('d', `M ${x1} ${y1} C ${cx} ${y1}, ${cx} ${y2}, ${x2} ${y2}`);
+          path.setAttribute('fill', 'none');
+          path.setAttribute('stroke', targetStyle.stroke);
+          path.setAttribute('stroke-width', targetStyle.strokeWidth);
+          path.setAttribute('stroke-linecap', 'round');
+          if (targetStyle.dash) path.setAttribute('stroke-dasharray', targetStyle.dash);
+          svg.appendChild(path);
+        });
+      });
+
+      const catBadgeCls = {
+        '基礎適應': 'bg-amber-900/10 text-amber-900',
+        '日常配合': 'bg-brand-green/15 text-brand-green',
+        '互動花式': 'bg-emerald-600/15 text-emerald-700',
+        '實用與飛行': 'bg-amber-500/20 text-amber-700'
+      };
+
+      SKILL_CATALOG.forEach(skill => {
+        const isLocked = Boolean(skill.locked);
+        const stage = normalizeStage(bird.skills[skill.id]);
+        const st = isLocked
+          ? { card: 'bg-gray-50/90 border border-dashed border-gray-300 shadow-sm opacity-85', dot: 'bg-gray-300', text: 'text-gray-500' }
+          : getNodeStyle(stage);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `absolute -translate-x-1/2 -translate-y-1/2 w-[124px] rounded-xl px-2 py-2 text-left transition active:scale-95 ${st.card}`;
+        btn.style.left = `${skill.col}%`;
+        btn.style.top = `${skill.row}%`;
+        btn.innerHTML = `
+          <div class="flex items-center justify-between gap-1 mb-0.5">
+            <span class="text-[9px] font-bold px-1.5 py-0.5 rounded ${catBadgeCls[skill.cat] || 'bg-gray-100 text-gray-600'}">第${skill.lesson}課</span>
+            <span class="${isLocked ? 'text-[10px]' : `w-2 h-2 rounded-full ${st.dot}`}">${isLocked ? '🔒' : ''}</span>
+          </div>
+          <div class="text-[11px] font-bold ${isLocked ? 'text-gray-500' : 'text-brand-ink'} leading-tight truncate">${skill.name}</div>
+          <div class="text-[9px] font-semibold ${st.text} mt-0.5">${isLocked ? '敬請期待' : stage}</div>
+        `;
+        btn.addEventListener('click', () => openSkillDrawer(skill.id));
+        nodesLayer.appendChild(btn);
+      });
+
+      const freeTotal = SKILL_CATALOG.filter(s => !s.locked).length;
+      const mastered = counts['穩定'] + counts['到處做到'];
+      const pct = freeTotal ? Math.round((mastered / freeTotal) * 100) : 0;
+      document.getElementById('treeProgressPct').textContent = `${pct}%`;
+      document.getElementById('treeProgressBar').style.width = `${pct}%`;
+      document.getElementById('treeStageCounts').innerHTML = STAGE_LABELS.map(label => `
+        <div class="rounded-lg bg-brand-cream/70 py-1.5 px-1">
+          <div class="font-bold text-brand-ink text-xs">${counts[label]}</div>
+          <div class="text-brand-muted">${label}</div>
+        </div>
+      `).join('');
+    }
+
+    function openSkillDrawer(skillId) {
+      activeSkillId = skillId;
+      const bird = getCurrentBird();
+      const skill = SKILL_CATALOG.find(s => s.id === skillId);
+      if (!skill) return;
+
+      document.getElementById('drawerCategoryBadge').textContent = `第 ${skill.lesson} 課｜${skill.cat}`;
+      document.getElementById('drawerCategoryBadge').className = skill.locked
+        ? 'inline-block text-[10px] font-bold px-2 py-0.5 rounded-full mb-1 bg-amber-100 text-amber-800'
+        : 'inline-block text-[10px] font-bold px-2 py-0.5 rounded-full mb-1 bg-brand-green/10 text-brand-green';
+      document.getElementById('drawerSkillName').textContent = skill.name;
+      document.getElementById('drawerSkillGoal').textContent = skill.goal || '';
+      document.getElementById('drawerSkillTip').textContent = skill.tip || '';
+
+      const stepsBox = document.getElementById('drawerStepsBox');
+      const stepsEl = document.getElementById('drawerSkillSteps');
+      if (skill.steps && skill.steps.length > 0) {
+        stepsBox.classList.remove('hidden');
+        stepsEl.innerHTML = skill.steps.map(st => `<li>${st}</li>`).join('');
+      } else {
+        stepsBox.classList.add('hidden');
+        stepsEl.innerHTML = '';
+      }
+
+      const unlockedArea = document.getElementById('drawerUnlockedArea');
+      const lockedArea = document.getElementById('drawerLockedArea');
+      if (skill.locked) {
+        unlockedArea.classList.add('hidden');
+        lockedArea.classList.remove('hidden');
+      } else {
+        unlockedArea.classList.remove('hidden');
+        lockedArea.classList.add('hidden');
+        const curStage = normalizeStage(bird.skills[skillId]);
+        document.querySelectorAll('.stage-opt').forEach(btn => {
+          const active = btn.dataset.stage === curStage;
+          btn.className = active
+            ? 'stage-opt py-2 rounded-xl border-2 border-brand-green bg-brand-green text-white text-xs font-bold transition'
+            : 'stage-opt py-2 rounded-xl border border-gray-200 bg-brand-cream/40 text-brand-ink text-xs font-semibold transition';
+        });
+      }
+      document.getElementById('skillDrawerBackdrop').classList.remove('hidden');
+    }
+
+    function closeSkillDrawer() {
+      document.getElementById('skillDrawerBackdrop').classList.add('hidden');
+    }
+
+    function populateSkillSelect() {
+      document.getElementById('trSkill').innerHTML = SKILL_CATALOG
+        .filter(s => !s.locked)
+        .map(s => `<option value="${s.id}">第${s.lesson}課 [${s.cat}] ${s.name}</option>`)
+        .join('');
+    }
+
+    function renderTrainingLogs() {
+      const bird = getCurrentBird();
+      const list = document.getElementById('trainingLogList');
+      const logs = [...bird.trainingLogs].sort((a, b) => (b.date + b.id).localeCompare(a.date + a.id));
+
+      const cutoff = new Date();
+      cutoff.setDate(cutoff.getDate() - 6);
+      const recent = bird.trainingLogs.filter(l => l.date >= cutoff.toISOString().slice(0, 10));
+      const smoothCount = recent.filter(l => l.outcome === '順暢完成').length;
+      document.getElementById('statTrCount').textContent = recent.length;
+      document.getElementById('statTrRate').textContent = recent.length ? `${Math.round((smoothCount / recent.length) * 100)}%` : '0%';
+
+      const hLogs = [...bird.healthLogs].sort((a, b) => a.date.localeCompare(b.date));
+      const diffEl = document.getElementById('statTrWeightDiff');
+      if (hLogs.length >= 2) {
+        const latest = Number(hLogs[hLogs.length - 1].weight);
+        const baseSlice = hLogs.slice(-8, -1);
+        const baseAvg = baseSlice.reduce((sum, x) => sum + Number(x.weight), 0) / baseSlice.length;
+        const pct = ((latest - baseAvg) / baseAvg) * 100;
+        diffEl.textContent = `${pct >= 0 ? '+' : ''}${pct.toFixed(1)}%`;
+        diffEl.className = Math.abs(pct) >= 5 ? 'text-lg font-bold text-amber-600' : 'text-lg font-bold text-brand-ink';
+      } else {
+        diffEl.textContent = '--';
+        diffEl.className = 'text-lg font-bold text-brand-ink';
+      }
+
+      if (logs.length === 0) {
+        list.innerHTML = `<p class="text-xs text-brand-muted text-center py-4">暫時未有訓練紀錄，由「隔籠安心」或者「目標棒」開始啦！</p>`;
+        return;
+      }
+
+      const nameMap = {};
+      SKILL_CATALOG.forEach(s => { nameMap[s.id] = s.name; });
+
+      list.innerHTML = logs.slice(0, 20).map(l => {
+        const badgeCls = l.outcome === '順暢完成'
+          ? 'bg-brand-green/10 text-brand-green'
+          : (l.outcome === '退縮／想咬' ? 'bg-red-50 text-red-600' : 'bg-amber-50 text-amber-700');
+        return `
+          <div class="rounded-xl border border-gray-100 bg-brand-cream/40 p-2.5 flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-xs font-bold text-brand-ink">${nameMap[l.skill] || l.skill}</span>
+                <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-full ${badgeCls}">${l.outcome}</span>
+              </div>
+              <div class="text-[10px] text-brand-muted mt-0.5">${l.date} · ${l.durationMin || 0} 分鐘${l.reward ? ` · 獎：${l.reward}` : ''}</div>
+              ${l.note ? `<div class="text-[11px] text-brand-ink/80 mt-0.5">${l.note}</div>` : ''}
+            </div>
+            <button type="button" data-del-tr="${l.id}" class="text-[10px] text-gray-400 hover:text-red-500 px-1">✕</button>
+          </div>
+        `;
+      }).join('');
+
+      list.querySelectorAll('[data-del-tr]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          bird.trainingLogs = bird.trainingLogs.filter(x => x.id !== btn.dataset.delTr);
+          saveState();
+          renderTrainingLogs();
+          showToast('已刪除訓練紀錄');
+        });
       });
     }
 
-    render();
+    function renderHealthLogs() {
+      const bird = getCurrentBird();
+      const list = document.getElementById('healthLogList');
+      const logs = [...bird.healthLogs].sort((a, b) => (b.date + b.id).localeCompare(a.date + a.id));
+      renderSpeciesBanner();
+
+      if (logs.length === 0) {
+        list.innerHTML = `<p class="text-xs text-brand-muted text-center py-4">暫時未有磅重紀錄</p>`;
+        return;
+      }
+
+      list.innerHTML = logs.slice(0, 20).map(l => `
+        <div class="rounded-xl border border-gray-100 bg-brand-cream/40 p-2.5 flex items-start justify-between gap-2">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold text-brand-green">${Number(l.weight).toFixed(1)} g</span>
+              <span class="text-[10px] text-brand-muted">${l.date}</span>
+            </div>
+            ${l.tags && l.tags.length ? `<div class="text-[10px] text-brand-ink/80 mt-0.5">${l.tags.join('、')}</div>` : ''}
+            ${l.note ? `<div class="text-[11px] text-brand-muted mt-0.5">${l.note}</div>` : ''}
+          </div>
+          <button type="button" data-del-hl="${l.id}" class="text-[10px] text-gray-400 hover:text-red-500 px-1">✕</button>
+        </div>
+      `).join('');
+
+      list.querySelectorAll('[data-del-hl]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          bird.healthLogs = bird.healthLogs.filter(x => x.id !== btn.dataset.delHl);
+          saveState();
+          renderHealthLogs();
+          renderTrainingLogs();
+          showToast('已刪除磅重紀錄');
+        });
+      });
+    }
+
+    function renderBirdModalList() {
+      const container = document.getElementById('birdListContainer');
+      container.innerHTML = state.birds.map(b => {
+        const sp = SPECIES_LIST.find(x => x.id === b.species) || SPECIES_LIST[SPECIES_LIST.length - 1];
+        const active = b.id === state.activeBirdId;
+        return `
+          <div class="flex items-center justify-between gap-2 rounded-xl border p-2.5 ${active ? 'border-brand-green bg-brand-green/5' : 'border-gray-200'}">
+            <button type="button" data-select-bird="${b.id}" class="text-left flex-1 min-w-0">
+              <div class="text-xs font-bold text-brand-ink truncate">${b.name}${active ? '（目前）' : ''}</div>
+              <div class="text-[10px] text-brand-muted truncate">${sp.name}</div>
+            </button>
+            ${state.birds.length > 1 ? `<button type="button" data-del-bird="${b.id}" class="text-[10px] text-gray-400 hover:text-red-500 px-1.5">刪除</button>` : ''}
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll('[data-select-bird]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeBirdId = btn.dataset.selectBird;
+          saveState();
+          refreshAll();
+          document.getElementById('birdModal').classList.add('hidden');
+          showToast(`已切換至「${getCurrentBird().name}」`);
+        });
+      });
+
+      container.querySelectorAll('[data-del-bird]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const targetId = btn.dataset.delBird;
+          if (state.birds.length <= 1) return;
+          state.birds = state.birds.filter(b => b.id !== targetId);
+          if (state.activeBirdId === targetId) state.activeBirdId = state.birds[0].id;
+          saveState();
+          renderBirdModalList();
+          refreshAll();
+          showToast('已刪除小雞紀錄');
+        });
+      });
+    }
+
+    function downloadCsv(filename, rows) {
+      const csv = rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function refreshAll() {
+      renderBirdHeader();
+      renderSkillTree();
+      renderTrainingLogs();
+      renderHealthLogs();
+    }
+
+    function init() {
+      document.getElementById('trDate').value = todayISO();
+      document.getElementById('hlDate').value = todayISO();
+      populateSkillSelect();
+      renderSpeciesSelects();
+      refreshAll();
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.tab;
+          document.getElementById('tab-training').classList.toggle('hidden', target !== 'training');
+          document.getElementById('tab-health').classList.toggle('hidden', target !== 'health');
+          document.querySelectorAll('.nav-btn').forEach(b => {
+            const active = b.dataset.tab === target;
+            b.className = active
+              ? 'nav-btn py-2.5 flex flex-col items-center gap-0.5 text-brand-green font-bold transition'
+              : 'nav-btn py-2.5 flex flex-col items-center gap-0.5 text-brand-muted font-medium transition';
+          });
+        });
+      });
+
+      document.getElementById('speciesSelect').addEventListener('change', e => {
+        getCurrentBird().species = e.target.value;
+        saveState();
+        renderSpeciesBanner();
+        showToast('已更新品種與參考體重範圍');
+      });
+
+      document.getElementById('closeDrawerBtn').addEventListener('click', closeSkillDrawer);
+      document.getElementById('skillDrawerBackdrop').addEventListener('click', e => {
+        if (e.target.id === 'skillDrawerBackdrop') closeSkillDrawer();
+      });
+      document.querySelectorAll('.stage-opt').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (!activeSkillId) return;
+          getCurrentBird().skills[activeSkillId] = btn.dataset.stage;
+          saveState();
+          renderSkillTree();
+          openSkillDrawer(activeSkillId);
+          showToast(`已更新為「${btn.dataset.stage}」`);
+        });
+      });
+      document.getElementById('drawerQuickLogBtn').addEventListener('click', () => {
+        if (!activeSkillId) return;
+        document.getElementById('trSkill').value = activeSkillId;
+        closeSkillDrawer();
+        document.getElementById('trainingForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        showToast('已帶入 30 秒訓練速記');
+      });
+
+      document.getElementById('trainingForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const bird = getCurrentBird();
+        const entry = {
+          id: 'tr_' + Date.now(),
+          date: document.getElementById('trDate').value || todayISO(),
+          durationMin: Number(document.getElementById('trDuration').value) || 4,
+          skill: document.getElementById('trSkill').value,
+          outcome: document.getElementById('trOutcome').value,
+          reward: document.getElementById('trReward').value.trim(),
+          note: document.getElementById('trNote').value.trim()
+        };
+        bird.trainingLogs.push(entry);
+        if (normalizeStage(bird.skills[entry.skill]) === '未解鎖') bird.skills[entry.skill] = '練習中';
+        saveState();
+        renderSkillTree();
+        renderTrainingLogs();
+        document.getElementById('trNote').value = '';
+        showToast('已儲存訓練紀錄');
+      });
+
+      document.querySelectorAll('.tag-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          const tag = chip.dataset.tag;
+          if (selectedTags.has(tag)) {
+            selectedTags.delete(tag);
+            chip.className = 'tag-chip px-2.5 py-1 rounded-full text-xs border border-gray-200 bg-brand-cream/50 text-brand-ink transition';
+          } else {
+            selectedTags.add(tag);
+            chip.className = 'tag-chip px-2.5 py-1 rounded-full text-xs border border-brand-green bg-brand-green text-white font-semibold transition';
+          }
+        });
+      });
+
+      document.getElementById('healthForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const weightVal = parseFloat(document.getElementById('hlWeight').value);
+        if (isNaN(weightVal)) return;
+        getCurrentBird().healthLogs.push({
+          id: 'hl_' + Date.now(),
+          date: document.getElementById('hlDate').value || todayISO(),
+          weight: weightVal,
+          tags: Array.from(selectedTags),
+          note: document.getElementById('hlNote').value.trim()
+        });
+        saveState();
+        renderHealthLogs();
+        renderTrainingLogs();
+        document.getElementById('hlWeight').value = '';
+        document.getElementById('hlNote').value = '';
+        selectedTags.clear();
+        document.querySelectorAll('.tag-chip').forEach(chip => {
+          chip.className = 'tag-chip px-2.5 py-1 rounded-full text-xs border border-gray-200 bg-brand-cream/50 text-brand-ink transition';
+        });
+        showToast('已儲存磅重紀錄');
+      });
+
+      document.getElementById('exportTrainingCsvBtn').addEventListener('click', () => {
+        const bird = getCurrentBird();
+        const nameMap = {};
+        SKILL_CATALOG.forEach(s => { nameMap[s.id] = s.name; });
+        const rows = [['小雞', '日期', '技能', '分鐘', '結果', '零食獎勵', '備註']];
+        bird.trainingLogs.forEach(l => rows.push([bird.name, l.date, nameMap[l.skill] || l.skill, l.durationMin, l.outcome, l.reward, l.note]));
+        downloadCsv(`feathernote_${bird.name}_training.csv`, rows);
+        showToast('已匯出訓練 CSV');
+      });
+
+      document.getElementById('exportHealthCsvBtn').addEventListener('click', () => {
+        const bird = getCurrentBird();
+        const rows = [['小雞', '日期', '磅重(g)', '狀態標記', '備註']];
+        bird.healthLogs.forEach(l => rows.push([bird.name, l.date, l.weight, (l.tags || []).join('、'), l.note]));
+        downloadCsv(`feathernote_${bird.name}_health.csv`, rows);
+        showToast('已匯出磅重 CSV');
+      });
+
+      document.getElementById('openBirdModalBtn').addEventListener('click', () => {
+        renderBirdModalList();
+        document.getElementById('birdModal').classList.remove('hidden');
+      });
+      document.getElementById('closeBirdModalBtn').addEventListener('click', () => {
+        document.getElementById('birdModal').classList.add('hidden');
+      });
+      document.getElementById('addBirdBtn').addEventListener('click', () => {
+        const name = document.getElementById('newBirdNameInput').value.trim() || `小雞 ${state.birds.length + 1}`;
+        const species = document.getElementById('newBirdSpeciesSelect').value || 'other';
+        const b = createBird(name, species);
+        state.birds.push(b);
+        state.activeBirdId = b.id;
+        saveState();
+        document.getElementById('newBirdNameInput').value = '';
+        refreshAll();
+        document.getElementById('birdModal').classList.add('hidden');
+        showToast(`已新增並切換至「${b.name}」`);
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
   </script>
 </body>
 </html>

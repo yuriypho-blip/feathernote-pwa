@@ -1,0 +1,30 @@
+{
+"activeBirdId": "bird_001",
+"birds": [
+{
+"id": "bird_001",
+"name": "小雞",
+"species": "gcc",
+"skills": {
+"settle": "穩定",
+"hand_ok": "穩定",
+"target": "練習中",
+"step_up": "未解鎖",
+"scale_ok": "未解鎖",
+"cage_in": "未解鎖",
+"towel_ok": "未解鎖",
+"turn": "未解鎖",
+"wave": "未解鎖",
+"nod": "未解鎖",
+"tunnel": "未解鎖",
+"fetch": "未解鎖",
+"crate": "未解鎖",
+"recall": "未解鎖",
+"wings": "未解鎖",
+"station": "未解鎖"
+},
+"trainingLogs": [],
+"healthLogs": []
+}
+]
+}
